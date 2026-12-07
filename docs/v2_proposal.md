@@ -190,5 +190,18 @@ Before writing any code, spend a day running Sports2D and SprintLab on 2–3 of 
   - Recommended capture settings: lock exposure/focus (tap-and-hold), bright light (240 fps needs ≈1/480 s shutter or faster), stable tripod, landscape, main 1x lens.
   - First implementation task: run `ffprobe` on your real S25 clips to confirm how Samsung stores the capture rate and any slow-motion playback segment, then lock the fps-detection logic to it.
 
-## 9. Remaining open questions
-- None blocking. Ready to start implementation (Phase 0: repo cleanup + skeleton).
+## 9. Implementation status (v0.2)
+
+Implemented as the `sprintkit` package (see the README for usage). Compared with the plan above:
+
+* Done: ingest (inbox -> dated library, dedupe, re-encode/slow-motion detection), fps from per-frame timestamps
+  or the Android capture-fps tag, YOLOX + RTMPose Halpe26 via RTMLib, tracking with occlusion bridging and
+  athlete selection, camera-motion compensation (static/panning auto-detect), scale fusion (height + two
+  points), photocell fitting (movement-zero and free-offset modes, optional pinning), start detection
+  (forward-confirm + backtrace + constant-acceleration sub-frame fit) with start-line offset, contact detection,
+  step metrics, joint angles, velocity/acceleration with 95 % bands, F-V profile, technique rules, annotated
+  real-time/slow-motion video, HTML report, CSV/JSON, Typer CLI and Streamlit UI.
+* Validation: automated tests run the whole pipeline on synthetic videos with exactly known kinematics
+  (static and panning, 30-240 fps, photocells, calibration lines). Validation on real footage against
+  photocells/Kinovea is the next step.
+* Not yet: multi-clip sync, track-marking homography, lens-distortion correction, hosted deployment.
