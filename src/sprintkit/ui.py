@@ -131,16 +131,19 @@ with tab_setup:
     )
     img = _frame(str(clip), frame_idx)
     scale = info.width / img.shape[1]
-    pts_key = f"pts_{clip}"
-    st.session_state.setdefault(pts_key, [])
+    # Points and athlete hint live in session state, seeded once per clip from the saved context so that
+    # clearing them really clears them.
+    pts_key, hint_key, click_key = f"pts_{clip}", f"hint_{clip}", f"lastclick_{clip}"
+    if pts_key not in st.session_state:
+        st.session_state[pts_key] = [base.calibration.p1, base.calibration.p2] if base.calibration else []
+        st.session_state[hint_key] = base.athlete_hint
     click_mode = st.radio("Click to", ["mark calibration points (2)", "mark the athlete"], horizontal=True)
     shown = img.copy()
     for p in st.session_state[pts_key]:
         cv2.drawMarker(shown, (int(p[0] / scale), int(p[1] / scale)), (255, 40, 40), cv2.MARKER_CROSS, 24, 2)
-    if base.athlete_hint and base.athlete_hint.frame == frame_idx:
-        cv2.circle(
-            shown, (int(base.athlete_hint.x / scale), int(base.athlete_hint.y / scale)), 12, (40, 255, 40), 2
-        )
+    hint = st.session_state[hint_key]
+    if hint and hint.frame == frame_idx:
+        cv2.circle(shown, (int(hint.x / scale), int(hint.y / scale)), 12, (40, 255, 40), 2)
     try:
         from streamlit_image_coordinates import streamlit_image_coordinates
 
@@ -148,33 +151,28 @@ with tab_setup:
     except ImportError:
         st.image(shown)
         click = None
-    hint = base.athlete_hint
-    if click:
+    # The component keeps returning its last click on every rerun; only act on new clicks.
+    click_id = (frame_idx, click.get("x"), click.get("y"), click.get("unix_time")) if click else None
+    if click and click_id != st.session_state.get(click_key):
+        st.session_state[click_key] = click_id
         xy = (click["x"] * scale, click["y"] * scale)
         if click_mode.startswith("mark calibration"):
-            pts = st.session_state[pts_key]
-            if not pts or np.hypot(pts[-1][0] - xy[0], pts[-1][1] - xy[1]) > 3:
-                pts.append(xy)
-                st.session_state[pts_key] = pts[-2:]
-                st.rerun()
+            st.session_state[pts_key] = (st.session_state[pts_key] + [xy])[-2:]
         else:
-            hint = AthleteHint(frame=frame_idx, x=xy[0], y=xy[1])
-            st.session_state[f"hint_{clip}"] = hint
-    hint = st.session_state.get(f"hint_{clip}", hint)
+            st.session_state[hint_key] = AthleteHint(frame=frame_idx, x=xy[0], y=xy[1])
+        st.rerun()
     k1, k2, k3 = st.columns(3)
+    if k3.button("Clear points / athlete"):
+        st.session_state[pts_key] = []
+        st.session_state[hint_key] = None
+        st.rerun()
     pts = st.session_state[pts_key]
-    if base.calibration and not pts:
-        pts = [base.calibration.p1, base.calibration.p2]
+    hint = st.session_state[hint_key]
     k1.write("Points: " + ", ".join(f"({p[0]:.0f}, {p[1]:.0f})" for p in pts) if pts else "No points")
     calib_dist = k2.number_input("Distance between points (m)", 0.0, 200.0,
                                  float(base.calibration.distance_m) if base.calibration else 0.0)  # fmt: skip
     lines = k2.checkbox("Points are the start and finish lines (static camera)",
                         base.calibration.start_finish if base.calibration else False)  # fmt: skip
-    if k3.button("Clear points / athlete"):
-        st.session_state[pts_key] = []
-        st.session_state.pop(f"hint_{clip}", None)
-        hint = None
-        pts = []
     if hint:
         k3.write(f"Athlete marked at frame {hint.frame}")
 

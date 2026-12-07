@@ -337,7 +337,7 @@ def _gate_rows(t: np.ndarray, true: np.ndarray, fit: GateFit, ctx: AnalysisConte
     rows = []
     for g in ctx.gates:
         if g.distance_m <= fit.d_anchor:
-            video = 0.0 if g.distance_m == fit.d_anchor else None
+            video = g.time_s if g.distance_m == fit.d_anchor else None
         else:
             crossing = crossing_time(t, true, g.distance_m)
             video = None if crossing is None else crossing - fit.t_zero

@@ -40,6 +40,7 @@ def test_gates_free_offset_and_scale():
     assert fit.k == pytest.approx(1 / 0.9, rel=0.01)
     assert fit.t_zero == pytest.approx(t5, abs=1.5 / 120)
     assert all(abs(r["residual_ms"]) < 15 for r in fit.rows if r["residual_ms"] is not None)
+    assert fit.rows[0]["video_time_s"] == gates[0].time_s  # anchor gate, no fake residual
 
     constant = np.where(t > 1, 7 * (t - 1), 0.0) * 0.9
     flat = fit_gates(
@@ -109,3 +110,16 @@ def test_merge_overlapping_fragment():
     b = Track(1, list(range(15, 40)), [_box(10 + 5 * f + 2) for f in range(15, 40)])
     merged = merge_fragments(a, [a, b], max_gap_frames=10)
     assert merged.frames == list(range(0, 40))
+
+
+def test_contacts_get_sides_when_feet_are_indistinguishable():
+    fps = 200
+    t = np.arange(0, 1.0, 1 / fps)
+    u = (t % 0.15) / 0.15
+    low = np.where(u < 0.4, 0.0, 0.3 * np.sin(np.pi * (u - 0.4) / 0.6))
+    x = np.cumsum(np.where(u < 0.4, 0.0, 8.0 / fps / 0.6))
+    # Pose put both legs on the same foot: identical signals, so no contact has a clear side.
+    contacts = detect_contacts({"left": x, "right": x.copy()}, {"left": low, "right": low.copy()},
+                               np.full_like(t, 8.0), fps)  # fmt: skip
+    assert len(contacts) >= 4
+    assert [c.side for c in contacts[:4]] == ["left", "right", "left", "right"]

@@ -137,3 +137,18 @@ def test_low_frame_rate_disables_contact_times(tmp_path):
     sel = (result.kin.t > 1.2) & (result.kin.t < 2.1)
     err = np.abs(result.kin.speed[sel] - scene.gait.v(result.kin.t[sel])) / scene.gait.v(result.kin.t[sel])
     assert np.median(err) < 0.08
+
+
+def test_trusted_gates_keep_start_line_offset(tmp_path):
+    scene = Scene()
+    gait = scene.gait
+    gates = [
+        Gate(distance_m=d, time_s=round(_truth_time(gait, d), 4) if d else 0.0) for d in (0.0, 2.0, 4.0, 6.0)
+    ]
+    ctx = AnalysisContext(athlete=AthleteProfile(height_m=1.8), gates=gates, trust_gates=True)
+    result = _run(tmp_path, scene, ctx, name="trust")
+    kin = result.kin
+    # At first movement the hip is still behind the start line.
+    assert kin.distance[kin.start.onset_idx] == pytest.approx(-LINE_AHEAD, abs=0.05)
+    split2 = next(sp for sp in kin.splits if sp["distance_m"] == 2.0)
+    assert split2["time_s"] == pytest.approx(_truth_time(gait, 2.0), abs=0.02)

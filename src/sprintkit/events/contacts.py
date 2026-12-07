@@ -96,8 +96,6 @@ def detect_contacts(
 def _fill_sides(contacts: list[Contact]) -> None:
     """Resolve unknown or inconsistent sides assuming feet alternate."""
     known = [i for i, c in enumerate(contacts) if c.side != "?"]
-    if not known:
-        return
     # Choose the alternation phase that agrees with most confident labels.
     votes = sum(1 if (i % 2 == 0) == (contacts[i].side == "left") else -1 for i in known)
     for i, c in enumerate(contacts):

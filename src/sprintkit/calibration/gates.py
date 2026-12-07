@@ -124,9 +124,9 @@ def fit_gates(
     true = fit.true_distance(s)
     for g in gates:
         crossing = crossing_time(t, true, g.distance_m) if g.distance_m > fit.d_anchor else None
-        video = (
-            crossing - fit.t_zero if crossing is not None else (0.0 if g.distance_m == fit.d_anchor else None)
-        )
+        # The anchor gate (0 m in 'movement' mode, the first gate in 'free' mode) matches by construction.
+        anchor = g.time_s if g.distance_m == fit.d_anchor else None
+        video = crossing - fit.t_zero if crossing is not None else anchor
         fit.rows.append(
             {
                 "distance_m": g.distance_m,
@@ -143,6 +143,9 @@ def gate_knots(t: np.ndarray, s_true: np.ndarray, fit: GateFit) -> tuple[np.ndar
     knots_s, knots_d = [], []
     for row in fit.rows:
         if row["video_time_s"] is None:
+            continue
+        if fit.mode == "movement" and row["distance_m"] <= fit.d_anchor:
+            # Time 0 is the first movement, when the hip is still behind the line - not a 0 m crossing.
             continue
         knots_s.append(_at(t, s_true, fit.t_zero + row["gate_time_s"]))
         knots_d.append(row["distance_m"])

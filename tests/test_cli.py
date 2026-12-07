@@ -77,3 +77,30 @@ def test_ui_renders_analysed_clip(tmp_path, monkeypatch):
     at = AppTest.from_file(str(ui), default_timeout=120).run()
     assert not at.exception, at.exception
     assert any("Top speed" in m.label for m in at.metric)
+
+
+def test_ui_clear_removes_saved_calibration_and_hint(tmp_path, monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    from sprintkit.context import AthleteHint, TwoPointCalibration
+
+    paths = resolve_data_paths(tmp_path).ensure()
+    clip = paths.inbox / "run.mp4"
+    Scene(duration=0.5).render(clip)
+    ctx = AnalysisContext(
+        calibration=TwoPointCalibration(p1=(10, 10), p2=(200, 10), distance_m=4),
+        athlete_hint=AthleteHint(frame=0, x=50, y=50),
+    )
+    out = output_dir_for(clip, paths)
+    out.mkdir(parents=True)
+    ctx.save(out / "context.json")
+    monkeypatch.setenv(DATA_ROOT_ENV, str(tmp_path))
+    ui = Path(__file__).parents[1] / "src" / "sprintkit" / "ui.py"
+    at = AppTest.from_file(str(ui), default_timeout=120).run()
+    assert not at.exception, at.exception
+    texts = " ".join(m.value for m in at.markdown)
+    assert "Athlete marked" in texts and "(10, 10)" in texts
+    next(b for b in at.button if b.label.startswith("Clear points")).click().run()
+    texts = " ".join(m.value for m in at.markdown)
+    assert "No points" in texts and "Athlete marked" not in texts
