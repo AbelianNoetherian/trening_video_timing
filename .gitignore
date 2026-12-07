@@ -1,2 +1,27 @@
-/.pytest_cache
-/__pycache__
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+venv/
+.venv/
+
+# Footage and outputs live outside the repo (see sprintkit.config / SPRINTKIT_DATA_ROOT)
+data/
+*.mp4
+*.mov
+*.MP4
+*.MOV
+*.avi
+*.mkv
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
