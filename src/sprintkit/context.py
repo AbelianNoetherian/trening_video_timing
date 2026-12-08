@@ -100,10 +100,10 @@ class AnalysisContext(BaseModel):
 
     @classmethod
     def load(cls, path: str | Path) -> AnalysisContext:
-        return cls.model_validate(json.loads(Path(path).read_text()))
+        return cls.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
 
     def save(self, path: str | Path) -> None:
-        Path(path).write_text(self.model_dump_json(indent=2, exclude_defaults=True))
+        Path(path).write_text(self.model_dump_json(indent=2, exclude_defaults=True), encoding="utf-8")
 
 
 def parse_gates(text: str) -> list[Gate]:

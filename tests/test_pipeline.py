@@ -71,9 +71,9 @@ def test_static_camera_with_known_height(tmp_path):
     # Outputs.
     for key in ("metrics", "timeseries", "steps", "report", "annotated_realtime", "annotated_slowmo"):
         assert (result.out_dir / result.outputs[key].split("/")[-1].split("\\")[-1]).exists(), key
-    metrics = json.loads((result.out_dir / "metrics.json").read_text())
+    metrics = json.loads((result.out_dir / "metrics.json").read_text(encoding="utf-8"))
     assert metrics["summary"]["n_steps"] == len(result.kin.steps)
-    assert "<html" in (result.out_dir / "report.html").read_text()[:200].lower()
+    assert "<html" in (result.out_dir / "report.html").read_text(encoding="utf-8")[:200].lower()
 
 
 def test_panning_camera_is_compensated(tmp_path):

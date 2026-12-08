@@ -37,6 +37,9 @@ packages = ["src/sprintkit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# With PYTHONWARNDEFAULTENCODING=1 (set in CI), text I/O without an explicit encoding fails the tests:
+# the default is cp1252 on Windows.
+filterwarnings = ["error::EncodingWarning:sprintkit.*", "error::EncodingWarning:synth", "error::EncodingWarning:test_.*"]
 
 [tool.ruff]
 line-length = 110

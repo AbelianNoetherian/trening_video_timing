@@ -35,7 +35,7 @@ def resolve_clip(clip: str, paths: DataPaths) -> Path:
 
 
 def load_profile(paths: DataPaths) -> dict:
-    return json.loads(paths.profile.read_text()) if paths.profile.exists() else {}
+    return json.loads(paths.profile.read_text(encoding="utf-8")) if paths.profile.exists() else {}
 
 
 @app.command()
@@ -109,7 +109,7 @@ def profile(
         data["height_m"] = height
     if mass is not None:
         data["mass_kg"] = mass
-    paths.profile.write_text(json.dumps(data, indent=2))
+    paths.profile.write_text(json.dumps(data, indent=2), encoding="utf-8")
     typer.echo(json.dumps(data))
 
 
@@ -178,7 +178,7 @@ def analyze(
 
     paths = resolve_data_paths(data_root)
     path = resolve_clip(clip, paths)
-    data = json.loads(context.read_text()) if context else {}
+    data = json.loads(context.read_text(encoding="utf-8")) if context else {}
     athlete = {**load_profile(paths), **data.get("athlete", {})}
     if height is not None:
         athlete["height_m"] = height

@@ -36,7 +36,7 @@ def _frame(path: str, index: int, width: int = 1280) -> np.ndarray:
 
 
 def _profile() -> dict:
-    return json.loads(paths.profile.read_text()) if paths.profile.exists() else {}
+    return json.loads(paths.profile.read_text(encoding="utf-8")) if paths.profile.exists() else {}
 
 
 # ------------------------------------------------------------------ sidebar
@@ -59,7 +59,7 @@ with st.sidebar:
         h = st.number_input("Height (m)", 1.2, 2.3, float(prof.get("height_m") or 1.75), 0.01)
         m = st.number_input("Mass (kg)", 30.0, 160.0, float(prof.get("mass_kg") or 75.0), 0.5)
         if st.button("Save profile"):
-            paths.profile.write_text(json.dumps({"height_m": h, "mass_kg": m}))
+            paths.profile.write_text(json.dumps({"height_m": h, "mass_kg": m}), encoding="utf-8")
             st.success("Saved")
     with st.expander("Pose model"):
         quality = st.selectbox("Quality", ["balanced", "performance", "lightweight"])
@@ -218,7 +218,7 @@ with tab_results:
     from sprintkit.render.report import angle_figure, speed_figure
 
     loaded = load_analysis(clip, out_dir)
-    metrics = json.loads((out_dir / "metrics.json").read_text())
+    metrics = json.loads((out_dir / "metrics.json").read_text(encoding="utf-8"))
     s, tm = metrics["summary"], metrics["timing"]
     cols = st.columns(5)
     cols[0].metric(

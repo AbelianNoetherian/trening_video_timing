@@ -127,5 +127,9 @@ def load_analysis(
     pose = PoseData.load(out / POSE_CACHE, None)
     info = probe_video(clip, ctx.fps)
     kin = analyze_kinematics(pose, info, ctx)
-    metrics = json.loads((out / "metrics.json").read_text()) if (out / "metrics.json").exists() else {}
+    metrics = (
+        json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+        if (out / "metrics.json").exists()
+        else {}
+    )
     return info, kin, assess(kin, ctx.resisted), metrics

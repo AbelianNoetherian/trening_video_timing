@@ -48,7 +48,7 @@ def _clip_date(creation_time: str | None, path: Path) -> str:
 def known_hashes(paths: DataPaths) -> dict[str, Path]:
     hashes = {}
     for meta in paths.library.glob(f"*/*/{CLIP_META}"):
-        data = json.loads(meta.read_text())
+        data = json.loads(meta.read_text(encoding="utf-8"))
         hashes[data["sha256"]] = meta.parent / data["file"]
     return hashes
 
@@ -70,7 +70,7 @@ def ingest_file(
         (shutil.move if move else shutil.copy2)(str(source), dest)
         meta = {"file": dest.name, "sha256": digest, "original_path": str(source), **info.summary()}
         meta["path"] = str(dest)
-        (clip_dir / CLIP_META).write_text(json.dumps(meta, indent=2))
+        (clip_dir / CLIP_META).write_text(json.dumps(meta, indent=2), encoding="utf-8")
         known[digest] = dest
         return IngestResult(source, dest, "ingested", "; ".join(info.warnings))
     except Exception as exc:  # noqa: BLE001 - report and continue with other files

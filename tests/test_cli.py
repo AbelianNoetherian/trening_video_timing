@@ -60,7 +60,7 @@ def test_ingest_moves_dedupes_and_lists(tmp_path):
 def test_profile_saved(tmp_path):
     result = runner.invoke(app, ["profile", "--height", "1.83", "--data-root", str(tmp_path)])
     assert result.exit_code == 0
-    assert resolve_data_paths(tmp_path).profile.read_text().count("1.83") == 1
+    assert resolve_data_paths(tmp_path).profile.read_text(encoding="utf-8").count("1.83") == 1
 
 
 def test_ui_renders_analysed_clip(tmp_path, monkeypatch):

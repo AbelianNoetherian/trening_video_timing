@@ -25,7 +25,7 @@ def _clean(obj):
 
 
 def write_json(path: Path, data: dict) -> None:
-    path.write_text(json.dumps(_clean(data), indent=2))
+    path.write_text(json.dumps(_clean(data), indent=2), encoding="utf-8")
 
 
 TIMESERIES_ANGLES = [
@@ -39,7 +39,7 @@ def write_timeseries(path: Path, kin: Kinematics) -> None:
     contact = {i: s.side for s in kin.steps for i in range(s.td_frame, s.to_frame)}
     cols = ["frame", "time_s", "tracked", "distance_m", "speed_ms", "speed_ci95_ms", "speed_detail_ms",
             "accel_ms2", "hip_height_m", "contact"] + TIMESERIES_ANGLES  # fmt: skip
-    with path.open("w", newline="") as fh:
+    with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(cols)
         for i in range(len(kin.t)):
@@ -55,9 +55,9 @@ def write_timeseries(path: Path, kin: Kinematics) -> None:
 def write_steps(path: Path, kin: Kinematics) -> None:
     rows = [asdict(s) for s in kin.steps]
     if not rows:
-        path.write_text("")
+        path.write_text("", encoding="utf-8")
         return
-    with path.open("w", newline="") as fh:
+    with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
