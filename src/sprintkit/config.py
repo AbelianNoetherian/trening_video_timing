@@ -28,6 +28,11 @@ class DataPaths:
     def outputs(self) -> Path:
         return self.root / "outputs"
 
+    @property
+    def profile(self) -> Path:
+        """Default athlete profile (height/mass) applied to every analysis."""
+        return self.root / "profile.json"
+
     def ensure(self) -> DataPaths:
         for path in (self.inbox, self.library, self.outputs):
             path.mkdir(parents=True, exist_ok=True)

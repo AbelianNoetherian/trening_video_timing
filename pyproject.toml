@@ -1,10 +1,21 @@
 [project]
 name = "sprintkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Sprint video timing, velocity and technique analysis from phone video."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "av>=18.1.1",
+    "numpy>=2.4.6",
+    "onnxruntime>=1.32.0",
+    "opencv-python>=4.10",
+    "pandas>=3.1.2",
+    "plotly>=7.2.0",
+    "pydantic>=2.14.4",
+    "rtmlib>=0.0.16",
+    "scipy>=1.17.1",
+    "streamlit>=1.68.0",
+    "streamlit-image-coordinates>=0.4.1",
     "typer>=0.12",
 ]
 
@@ -26,6 +37,9 @@ packages = ["src/sprintkit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# With PYTHONWARNDEFAULTENCODING=1 (set in CI), text I/O without an explicit encoding fails the tests:
+# the default is cp1252 on Windows.
+filterwarnings = ["error::EncodingWarning:sprintkit.*", "error::EncodingWarning:synth", "error::EncodingWarning:test_.*"]
 
 [tool.ruff]
 line-length = 110
@@ -35,4 +49,4 @@ extend-exclude = ["legacy"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "PTH"]
 # Typer needs Optional[...] in Annotated option types on py3.11.
-ignore = ["UP007", "UP045"]
+ignore = ["UP007", "UP045", "E501"]
